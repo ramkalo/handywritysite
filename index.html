@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Handwritten site maker</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="css/editor.css">
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <p id="notice" role="alert" hidden></p>
+
+  <!-- Page editor -->
+  <main data-screen="editor" hidden>
+    <header class="bar">
+      <h1>Handwritten site maker</h1>
+      <span id="save-status" role="status"></span>
+      <div class="group">
+        <button type="button" id="undo">Undo</button>
+        <button type="button" id="redo">Redo</button>
+      </div>
+      <div class="group">
+        <button type="button" id="open-file">Open a copy</button>
+        <button type="button" id="save-file">Save a copy</button>
+        <button type="button" id="open-preview" class="primary">Preview and download</button>
+      </div>
+      <input type="file" id="project-file" accept=".json,application/json" hidden>
+      <input type="file" id="image-file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+    </header>
+
+    <div class="editor">
+      <aside class="side" aria-label="Site">
+        <section>
+          <h2>Pages</h2>
+          <ul id="page-list" class="pages"></ul>
+          <button type="button" id="add-page">Add a page</button>
+        </section>
+        <section>
+          <h2>Popups</h2>
+          <ul id="popup-list" class="pages"></ul>
+          <button type="button" id="add-popup">Add a popup</button>
+        </section>
+        <section class="fields">
+          <h2>Site</h2>
+          <label>Name <input type="text" id="site-name" autocomplete="off"></label>
+          <label class="inline"><input type="color" id="site-paper"> Paper color</label>
+          <label class="inline"><input type="color" id="site-ink"> Ink color</label>
+        </section>
+      </aside>
+
+      <section class="work" aria-label="Page contents">
+        <div class="bar">
+          <label class="page-name"><span id="page-heading">Page</span> name
+            <input type="text" id="page-name" autocomplete="off"></label>
+          <button type="button" id="page-delete">Delete</button>
+        </div>
+        <div class="bar">
+          <button type="button" id="add-drawing" class="primary">Draw a box</button>
+          <button type="button" id="add-image">Add a picture</button>
+          <div id="close-button-setting" class="group">
+            <button type="button" id="close-button-draw">Draw the close button</button>
+            <button type="button" id="close-button-reset">Use the plain X</button>
+          </div>
+        </div>
+        <div id="sheet"></div>
+      </section>
+
+      <aside class="side" aria-label="Selected box">
+        <p id="panel-empty" class="empty">Select a box to change it. Drag boxes to rearrange them.</p>
+        <div id="panel" class="fields" hidden>
+          <h2 id="panel-title"></h2>
+          <div class="group">
+            <button type="button" id="box-redraw">Redraw</button>
+            <button type="button" id="box-delete">Delete</button>
+          </div>
+          <label>What does it say or show?
+            <input type="text" id="box-text" autocomplete="off" aria-describedby="box-text-note"></label>
+          <p id="box-text-note" class="note">For screen readers and search engines.</p>
+
+          <div id="action-setting" class="fields">
+            <label>When clicked
+              <select id="action-kind">
+                <option value="none">Do nothing</option>
+                <option value="link">Open a link</option>
+                <option value="page">Go to a page</option>
+                <option value="popup">Open a popup</option>
+              </select></label>
+            <div id="action-link-setting">
+              <label>Link
+                <input type="text" id="action-link" inputmode="url" autocapitalize="off" autocomplete="off"
+                  spellcheck="false" aria-describedby="action-link-note"></label>
+              <p id="action-link-note" class="note" role="status"></p>
+            </div>
+            <label id="action-page-setting">Which one? <select id="action-page"></select></label>
+          </div>
+
+          <label>Size <input type="range" id="box-size"></label>
+          <div class="group" role="group" aria-label="Alignment">
+            <button type="button" data-align="left">Left</button>
+            <button type="button" data-align="center">Center</button>
+            <button type="button" data-align="right">Right</button>
+          </div>
+          <h3>Move</h3>
+          <div class="group">
+            <button type="button" data-move="up">Up</button>
+            <button type="button" data-move="down">Down</button>
+            <button type="button" data-move="left" aria-label="Move left">←</button>
+            <button type="button" data-move="right" aria-label="Move right">→</button>
+            <button type="button" data-move="beside">Beside the box above</button>
+          </div>
+          <label id="together-setting" class="inline">
+            <input type="checkbox" id="together"> Keep this row side by side in portrait
+          </label>
+        </div>
+      </aside>
+    </div>
+  </main>
+
+  <!-- Drawing -->
+  <main data-screen="draw" class="narrow" hidden>
+    <header class="bar">
+      <h1 id="draw-title">Draw a box</h1>
+      <div class="group">
+        <button type="button" id="draw-cancel">Cancel</button>
+        <button type="button" id="draw-save" class="primary">Done</button>
+      </div>
+    </header>
+
+    <div id="types" class="group types" role="group" aria-label="Box type">
+      <button type="button" data-type="button">Button</button>
+      <button type="button" data-type="line">Single line</button>
+      <button type="button" data-type="paragraph">Paragraph</button>
+    </div>
+
+    <div class="toolbar">
+      <div class="group" role="group" aria-label="Tool">
+        <button type="button" data-tool-button="pen">Pen</button>
+        <button type="button" data-tool-button="erase">Eraser</button>
+        <button type="button" data-tool-button="join" data-paragraph-only>Join words</button>
+        <button type="button" data-tool-button="split" data-paragraph-only>Split word</button>
+      </div>
+      <div class="group" role="group" aria-label="Thickness">
+        <button type="button" data-thickness="2.5" aria-pressed="false">Thin</button>
+        <button type="button" data-thickness="4" aria-pressed="true">Medium</button>
+        <button type="button" data-thickness="8" aria-pressed="false">Thick</button>
+      </div>
+      <div class="group colors" role="group" aria-label="Color">
+        <button type="button" data-color="" aria-label="Site ink color" style="--swatch:#222222"></button>
+        <button type="button" data-color="#c0392b" aria-label="Red" style="--swatch:#c0392b"></button>
+        <button type="button" data-color="#2457a6" aria-label="Blue" style="--swatch:#2457a6"></button>
+        <button type="button" data-color="#2e7d4f" aria-label="Green" style="--swatch:#2e7d4f"></button>
+        <input type="color" id="custom-color" value="#8e44ad" aria-label="Another color">
+      </div>
+      <div class="group" role="group" aria-label="History">
+        <button type="button" id="draw-undo">Undo</button>
+        <button type="button" id="draw-redo">Redo</button>
+        <button type="button" id="draw-clear">Clear</button>
+      </div>
+    </div>
+
+    <p id="hint" role="status"></p>
+    <div id="pad"></div>
+
+    <div class="settings">
+      <button type="button" id="add-line" data-paragraph-only>Add a line</button>
+      <label data-paragraph-only>
+        Space that starts a new word
+        <span class="range">Small <input type="range" id="gap" min="6" max="60"> Large</span>
+      </label>
+      <label class="inline" data-paragraph-only>
+        <input type="checkbox" id="keep-breaks"> Keep my line breaks
+      </label>
+      <label class="wide">
+        What does it say? Screen readers and search engines use this.
+        <input type="text" id="draw-text" autocomplete="off">
+      </label>
+    </div>
+
+    <h2>On the page</h2>
+    <div class="settings">
+      <label>Writing size <input type="range" id="draw-size" min="24" max="160"></label>
+      <label>
+        <span>Try a width: <span id="preview-width-value"></span></span>
+        <input type="range" id="preview-width" min="200" max="1000" value="700">
+      </label>
+    </div>
+    <div class="scroller"><div id="draw-preview"></div></div>
+  </main>
+
+  <!-- Preview -->
+  <main data-screen="preview" class="narrow" hidden>
+    <header class="bar">
+      <h1>Preview: <span id="preview-page"></span></h1>
+      <div class="group">
+        <button type="button" id="close-preview">Back to editing</button>
+        <button type="button" id="download" class="primary">Download the site</button>
+      </div>
+    </header>
+    <section id="problems">
+      <h2>Worth fixing before you publish</h2>
+      <ul id="problem-list"></ul>
+    </section>
+    <div class="group" role="group" aria-label="Screen shape">
+      <button type="button" data-shape="landscape">Landscape</button>
+      <button type="button" data-shape="portrait">Portrait</button>
+    </div>
+    <p id="preview-note" class="note" role="status"></p>
+    <div id="preview-stage">
+      <div id="preview-holder">
+        <iframe id="preview-frame" title="Site preview" sandbox="allow-scripts"></iframe>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

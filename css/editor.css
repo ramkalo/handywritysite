@@ -1,0 +1,149 @@
+/* The tool itself. Styles for the sites it makes live in js/render.js. */
+
+:root {
+  color-scheme: light;
+  --line: #c9c9c9;
+  --quiet: #5c5c5c;
+  --accent: #2457a6;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: #f3f3f1;
+  color: #222;
+  font: 16px/1.4 system-ui, sans-serif;
+}
+
+main { padding: 16px 20px 60px; }
+/* The side gutter leaves somewhere to scroll with a finger beside the pad. */
+main.narrow { max-width: 1100px; margin: 0 auto; padding: 16px 28px 60px; }
+
+h1 { margin: 0; font-size: 22px; }
+h2 { margin: 0; font-size: 18px; }
+h3 { margin: 0; font-size: 16px; }
+main.narrow > h2 { margin: 36px 0 0; }
+
+/* Controls. Handwritten buttons (.hw, .hw-picture) and box covers are left alone. */
+button:not(.hw, .hw-picture, .cover), input[type="text"], select {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #fff;
+  color: #222;
+  font: inherit;
+}
+button:not(.hw, .hw-picture, .cover) { cursor: pointer; touch-action: manipulation; }
+button:not(.hw, .hw-picture, .cover):disabled { color: #999; cursor: default; }
+button.primary:not(:disabled), button[aria-pressed="true"]:not(.cover, [data-color]), .pages button[aria-current] {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+input[type="text"], select { width: 100%; padding: 0 12px; }
+input[type="range"] { min-height: 32px; accent-color: var(--accent); }
+input[type="checkbox"] { width: 20px; height: 20px; accent-color: var(--accent); }
+input[type="color"] { width: 44px; height: 44px; padding: 4px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+:focus-visible { outline: 3px solid #e0912f; outline-offset: 2px; }
+
+.bar { display: flex; flex-wrap: wrap; align-items: end; gap: 10px 20px; margin-bottom: 14px; }
+.bar h1 { flex: 1; align-self: center; }
+.group { display: flex; flex-wrap: wrap; gap: 6px; }
+.fields { display: grid; gap: 14px; }
+.fields label { display: grid; gap: 4px; }
+label.inline, .fields label.inline { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.note, .empty { margin: 0; color: var(--quiet); }
+.note { font-size: 14px; overflow-wrap: anywhere; }
+#box-text-note { margin-top: -8px; }
+#save-status { align-self: center; color: var(--quiet); font-size: 14px; }
+#notice { margin: 0; padding: 12px 20px; background: #fbe6c8; }
+
+/* Page editor */
+.editor { display: grid; grid-template-columns: 200px minmax(0, 1fr) 270px; align-items: start; gap: 24px; }
+.side { display: grid; gap: 28px; }
+.side section { display: grid; gap: 10px; }
+.pages { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.pages button { width: 100%; overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; }
+.page-name { flex: 1; max-width: 360px; }
+
+#sheet {
+  position: relative;
+  min-height: 420px;
+  padding: 32px 20px 64px;
+  border: 1px solid var(--line);
+}
+#sheet.is-popup { max-width: 640px; min-height: 240px; margin: 0 auto; border: 3px solid currentColor; }
+#sheet .page-cell { position: relative; min-height: 44px; }
+#sheet .empty, #draw-preview .empty { color: inherit; opacity: 0.75; }
+.dragging { opacity: 0.35; }
+.drop-marker { position: absolute; z-index: 2; background: #e0912f; pointer-events: none; }
+
+.cover {
+  position: absolute;
+  inset: -6px;
+  z-index: 1;
+  padding: 0;
+  border: 2px solid transparent;
+  background: none;
+  cursor: grab;
+}
+.cover:hover { border-color: rgba(36, 87, 166, 0.4); }
+.cover[aria-pressed="true"] { border-color: var(--accent); }
+.grip {
+  position: absolute;
+  top: -2px;
+  right: -2px;
+  width: 36px;
+  height: 36px;
+  background: radial-gradient(circle, #fff 2px, transparent 2.5px) center / 9px 9px, var(--accent);
+  opacity: 0;
+  touch-action: none;
+}
+.cover:hover .grip, .cover[aria-pressed="true"] .grip { opacity: 1; }
+@media (hover: none) { .grip { opacity: 0.6; } }
+
+@media (max-width: 1000px) {
+  .editor { grid-template-columns: minmax(0, 1fr) 270px; }
+  .editor > .side:first-child { grid-column: 1 / -1; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); }
+}
+@media (max-width: 700px) {
+  .editor { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* Drawing */
+.types button { font-weight: 600; }
+.toolbar { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 14px; }
+.colors button[data-color] { width: 44px; padding: 0; background: var(--swatch); }
+.colors button[data-color][aria-pressed="true"] { border-color: #fff; box-shadow: 0 0 0 3px var(--accent); }
+#hint { min-height: 1.4em; margin: 14px 0 8px; color: var(--quiet); }
+
+#pad {
+  position: relative;
+  overflow: hidden;
+  outline: 1px solid var(--line);
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#pad canvas { display: block; width: 100%; }
+#pad .pad-live { position: absolute; inset: 0 auto auto 0; touch-action: none; cursor: crosshair; }
+#pad .pad-live[data-tool="erase"] { cursor: cell; }
+#pad .pad-live[data-tool="join"], #pad .pad-live[data-tool="split"] { cursor: pointer; }
+
+.settings { display: flex; flex-wrap: wrap; align-items: end; gap: 14px 28px; margin-top: 14px; }
+.settings label:not(.inline) { display: grid; gap: 4px; }
+.settings .wide { flex: 1 1 100%; }
+.range { display: flex; align-items: center; gap: 8px; color: var(--quiet); }
+.scroller { margin-top: 14px; overflow-x: auto; }
+#draw-preview { padding: 20px; border: 1px solid var(--line); }
+
+/* Preview */
+#problems { margin-bottom: 20px; padding: 14px 16px; border: 1px solid #e0b36a; background: #fdf3e1; }
+#problem-list { display: grid; gap: 6px; margin: 10px 0 0; padding: 0; list-style: none; }
+#problem-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 16px; }
+#preview-note { min-height: 1.4em; margin: 10px 0; }
+#preview-holder { overflow: hidden; margin: 0 auto; outline: 1px solid var(--line); }
+#preview-frame { display: block; border: 0; background: #fff; transform-origin: 0 0; }
